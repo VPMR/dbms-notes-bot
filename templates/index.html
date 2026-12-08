@@ -1,0 +1,39 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>DBMS Notes Bot</title>
+<style>
+*{box-sizing:border-box}
+body{font:16px/1.6 Georgia,serif;background:#f3f5ef;color:#1d2a22;margin:0;padding:32px 18px}
+main{max-width:680px;margin:auto}
+h1{font-size:30px;line-height:1.2;margin:0}
+.sub{color:#5b6b60;margin:6px 0 22px}
+form{display:flex;gap:8px}
+input{flex:1;min-width:0;font:inherit;padding:12px;border:1px solid #b9c4bb;border-radius:8px;background:#fff}
+button{font:inherit;font-weight:bold;padding:12px 18px;border:0;border-radius:8px;background:#1f6b45;color:#fff;cursor:pointer}
+button:disabled{opacity:.6}
+#answer{font-size:18px;white-space:pre-wrap;margin:24px 0 8px}
+details{background:#fff;border:1px solid #d5dcd6;border-radius:8px;padding:10px 14px;margin:8px 0}
+summary{cursor:pointer;font-weight:bold}
+</style></head><body><main>
+<h1>DBMS Notes Bot</h1>
+<p class="sub">Answers only from your notes ({{ chunks }} sections loaded).</p>
+<form id="f"><input id="q" aria-label="Your question" placeholder="What is a dirty read?" maxlength="500" required><button>Ask</button></form>
+<div id="answer" aria-live="polite"></div><div id="sources"></div>
+</main><script>
+const f=document.getElementById('f'),q=document.getElementById('q'),a=document.getElementById('answer'),s=document.getElementById('sources'),b=f.querySelector('button');
+f.onsubmit=async e=>{
+  e.preventDefault();b.disabled=true;a.textContent='Looking through your notes…';s.replaceChildren();
+  try{
+    const r=await fetch('ask',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({question:q.value})});
+    const d=await r.json();
+    a.textContent=d.error||d.answer||d.note||'From your notes:';
+    (d.sources||[]).forEach((x,i)=>{
+      const box=document.createElement('details'),h=document.createElement('summary'),t=document.createElement('p');
+      h.textContent='['+(i+1)+'] '+x.source;t.textContent=x.text;
+      box.open=!d.answer&&i===0;box.append(h,t);s.append(box);
+    });
+  }catch{a.textContent='Could not reach the bot. Is it still running?'}
+  b.disabled=false;
+};
+</script></body></html>
